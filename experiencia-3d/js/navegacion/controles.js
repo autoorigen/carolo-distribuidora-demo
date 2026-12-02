@@ -33,7 +33,8 @@ export function crearControles({ camara, lienzo, objetivos, mundo, eventos, fund
     // en pantallas angostas se aleja para que quepa el edificio completo
     const vfov = THREE.MathUtils.degToRad(46);
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
-    return Math.max(VG.distancia, (camara.aspect < 1 ? 17 : 13.5) / Math.tan(hfov / 2));
+    const media = 13.8 + Math.max(0, 1.5 - camara.aspect) * 5; // más margen en pantallas cuadradas o verticales
+    return Math.max(VG.distancia, media / Math.tan(hfov / 2));
   }
   function poseGeneral(az = st.az) {
     const d = distanciaGeneral(), el = VG.elevacion;
