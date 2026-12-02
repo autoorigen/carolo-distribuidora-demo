@@ -2,6 +2,9 @@
 
 Demo estática en HTML, CSS y JavaScript puro, sin dependencias. Abre `index.html` en el navegador.
 
+## Recorrido 3D (nuevo)
+En `experiencia-3d/` está el prototipo v0.1 de la tienda virtual en 3D (Three.js). Ver su `README.md`. Desde la tienda se entra con el botón **Recorrido 3D** del menú.
+
 ## Estructura
 
 ```

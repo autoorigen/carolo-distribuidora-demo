@@ -718,4 +718,13 @@
   enlazarCotizacion();
   enlazarGenerales();
   renderCarrito();
+
+  // Enlaces desde el recorrido 3D: ?linea=ropa filtra la tienda; ?carrito=1 abre el carrito
+  const params = new URLSearchParams(location.search);
+  const lineaParam = params.get("linea");
+  if (lineaParam && LINEAS.some(l => l.id === lineaParam)) {
+    setFiltro(lineaParam);
+    setTimeout(() => $("#tienda").scrollIntoView(), 50);
+  }
+  if (params.get("carrito") === "1") abrirCarrito();
 })();

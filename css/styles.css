@@ -110,6 +110,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -2px; height: 3px; border-radius: 3px; background: var(--grad-boton); transition: right .25s; }
 .nav a:hover { color: var(--texto); }
 .nav a:hover::after { right: 0; }
+.nav a.nav__3d { color: #fff; background: var(--grad-boton); padding: .35rem .9rem; border-radius: 999px; }
+.nav a.nav__3d::after { display: none; }
 .header__acciones { display: flex; align-items: center; gap: .8rem; }
 .buscador { display: flex; align-items: center; gap: .4rem; background: var(--fondo-suave); border: 1px solid var(--borde); border-radius: 999px; padding: .45rem .9rem; }
 .buscador svg { width: 18px; fill: none; stroke: var(--texto-suave); stroke-width: 2; stroke-linecap: round; }

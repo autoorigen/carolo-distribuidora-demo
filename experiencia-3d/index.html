@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carolo · Recorrido 3D de la tienda</title>
+  <meta name="description" content="Recorre en 3D la tienda de Carolo Distribuidora en Medellín y elige entre sus 5 líneas de productos.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/experiencia.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <canvas id="lienzo" aria-label="Recorrido 3D de la tienda Carolo" tabindex="0"></canvas>
+
+  <!-- Carga -->
+  <div class="carga" id="carga">
+    <div class="carga__cap"><span></span></div>
+    <p>Abriendo la tienda…</p>
+    <div class="carga__barra"><span id="cargaBarra"></span></div>
+  </div>
+
+  <!-- Barra superior -->
+  <header class="hud-top">
+    <a class="hud-logo" href="../index.html" aria-label="Carolo Distribuidora, tienda en línea">
+      <img src="../assets/img/logo-carolo.png" alt="Carolo Distribuidora" height="44">
+    </a>
+    <nav class="hud-acciones">
+      <div class="solo-explorar menu-zonas">
+        <button class="btn btn--vidrio" id="btnZonas" aria-expanded="false" aria-controls="menuZonas">Zonas</button>
+        <div class="menu" id="menuZonas" hidden></div>
+      </div>
+      <button class="btn btn--vidrio solo-explorar" id="btnFachada">Ver fachada</button>
+      <a class="btn btn--primario" href="../index.html#tienda">Ir a la tienda</a>
+    </nav>
+  </header>
+
+  <!-- Entrada guiada -->
+  <section class="intro solo-intro" aria-live="polite">
+    <div class="capitulo" id="capitulo">
+      <p class="capitulo__eyebrow"></p>
+      <h1></h1>
+      <p></p>
+    </div>
+    <div class="intro__pista">
+      <span class="raton" aria-hidden="true"><i></i></span>
+      Desliza o usa la rueda para entrar
+    </div>
+    <div class="intro__pie">
+      <div class="intro__progreso"><span id="introBarra"></span></div>
+      <button class="btn btn--vidrio btn--peq" id="saltar">Entrar directo</button>
+    </div>
+  </section>
+
+  <!-- Exploración -->
+  <div class="piso solo-explorar" id="piso"></div>
+  <aside class="minimapa solo-explorar" id="minimapa" aria-label="Plano del piso"></aside>
+  <p class="ayuda solo-explorar">
+    <span><b>Arrastra</b> para mirar</span>
+    <span><b>Clic en el piso</b> para caminar</span>
+    <span><b>Clic en un exhibidor</b> para ver productos</span>
+    <span><b>Rueda</b> para avanzar</span>
+  </p>
+
+  <!-- Panel lateral -->
+  <aside class="panel" id="panel" hidden aria-label="Información de la zona">
+    <button class="panel__cerrar" aria-label="Cerrar">×</button>
+    <div class="panel__cuerpo" id="panelCuerpo"></div>
+  </aside>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="fundido" id="fundido" aria-hidden="true"></div>
+
+  <div class="sin-webgl" id="sinWebgl" hidden>
+    <img src="../assets/img/logo-carolo.png" alt="Carolo" height="56">
+    <h1>Tu navegador no puede mostrar el recorrido 3D</h1>
+    <p>No te preocupes: puedes comprar igual en la tienda en línea.</p>
+    <a class="btn btn--primario" href="../index.html#tienda">Ir a la tienda</a>
+  </div>
+
+  <!-- Datos de la tienda (misma fuente que la tienda en línea) -->
+  <script src="../js/data.js"></script>
+  <script src="../js/ilustraciones.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
