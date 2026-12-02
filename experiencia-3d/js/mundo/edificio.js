@@ -6,6 +6,9 @@ import * as T from "./texturas.js";
 
 export function crearEdificio(tx) {
   const g = new THREE.Group();
+  // ext: se oculta en la vista general (fachada, muros, vecinos) · p2: piso 2 · cortes: muros bajos de la vista general
+  const ext = new THREE.Group(), p2 = new THREE.Group(), cortes1 = new THREE.Group(), cortes2 = new THREE.Group();
+  g.add(ext, p2, cortes1); p2.add(cortes2);
   const suelos = [];
   const { ancho, fondo, niveles: N } = EDIFICIO;
   const X0 = -ancho / 2, X1 = ancho / 2, Z1 = -fondo, ALTO = N[4];
@@ -54,8 +57,8 @@ export function crearEdificio(tx) {
     });
   });
   [-16, 2, 20].forEach(x => {
-    g.add(caja(0.14, 6.5, 0.14, mGrafito, x, 3.25, 6.2));
-    g.add(caja(1.4, 0.12, 0.3, mGrafito, x, 6.5, 5.6));
+    ext.add(caja(0.14, 6.5, 0.14, mGrafito, x, 3.25, 6.2));
+    ext.add(caja(1.4, 0.12, 0.3, mGrafito, x, 6.5, 5.6));
   });
   // montañas de Medellín al fondo
   const mMonte = mat("#8fb0a6", { roughness: 1 });
@@ -65,20 +68,25 @@ export function crearEdificio(tx) {
   });
   // vecinos: edificio antiguo a la derecha, torre de fondo
   const mConcreto = mat("#bfc1bd", { roughness: 1 });
-  g.add(caja(12, 10.5, 16, mConcreto, X1 + 6.4, 5.25, -8));
-  for (let y = 3.6; y < 10; y += 3.3) g.add(caja(12.2, 0.25, 1, mConcreto, X1 + 6.4, y, 0.4));
-  for (let y = 4.4; y < 10; y += 3.3) for (let x = X1 + 1.8; x < X1 + 12; x += 2.6) g.add(caja(1.6, 1.6, 0.1, mat("#6d7478"), x, y, 0.06));
-  g.add(caja(9, 30, 9, mat("#c9cbc8", { roughness: 1 }), 18, 15, -34));
-  g.add(caja(0.2, 6, 0.2, mAcero, 18, 33, -34));
-  g.add(caja(14, 9, 16, mat("#d6d0c6", { roughness: 1 }), -36, 4.5, -8));
+  ext.add(caja(12, 10.5, 16, mConcreto, X1 + 6.4, 5.25, -8));
+  for (let y = 3.6; y < 10; y += 3.3) ext.add(caja(12.2, 0.25, 1, mConcreto, X1 + 6.4, y, 0.4));
+  for (let y = 4.4; y < 10; y += 3.3) for (let x = X1 + 1.8; x < X1 + 12; x += 2.6) ext.add(caja(1.6, 1.6, 0.1, mat("#6d7478"), x, y, 0.06));
+  ext.add(caja(9, 30, 9, mat("#c9cbc8", { roughness: 1 }), 18, 15, -34));
+  ext.add(caja(0.2, 6, 0.2, mAcero, 18, 33, -34));
+  ext.add(caja(14, 9, 16, mat("#d6d0c6", { roughness: 1 }), -36, 4.5, -8));
+
+  /* ---------- Grupos ----------
+     ext: fachada, muros y losas de arriba (se ocultan en la vista general)
+     p2: losa del piso 2 y lo que va encima (se eleva en la vista general)
+     cortes: muros bajos que solo se ven en la vista general */
 
   /* ---------- Estructura principal ---------- */
-  g.add(caja(0.3, ALTO, fondo, mPanel, X0 - 0.15, ALTO / 2, Z1 / 2));
-  g.add(caja(0.3, ALTO, fondo, mPanel, X1 + 0.15, ALTO / 2, Z1 / 2));
-  g.add(caja(ancho, ALTO, 0.3, mPared, 0, ALTO / 2, Z1 - 0.15));
+  ext.add(caja(0.3, ALTO, fondo, mPanel, X0 - 0.15, ALTO / 2, Z1 / 2));
+  ext.add(caja(0.3, ALTO, fondo, mPanel, X1 + 0.15, ALTO / 2, Z1 / 2));
+  ext.add(caja(ancho, ALTO, 0.3, mPared, 0, ALTO / 2, Z1 - 0.15));
   [X0 + 0.01, X1 - 0.01].forEach((x, i) => {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(fondo, N[2]), mPared);
-    p.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; p.position.set(x, N[2] / 2, Z1 / 2); g.add(p);
+    p.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; p.position.set(x, N[2] / 2, Z1 / 2); ext.add(p);
   });
 
   const piso1 = new THREE.Mesh(new THREE.BoxGeometry(ancho, 0.1, fondo),
@@ -90,15 +98,15 @@ export function crearEdificio(tx) {
   const mPiso2 = new THREE.MeshStandardMaterial({ map: T.baldosa([4, 9]), color: "#f6f1ea", roughness: 0.6 });
   [[X0, ATRIO.xMin, Z1, 0], [ATRIO.xMax, X1, Z1, 0], [ATRIO.xMin, ATRIO.xMax, Z1, ATRIO.zMin]].forEach(([xa, xb, za, zb]) => {
     const p = caja(xb - xa, 0.35, zb - za, mPiso2, (xa + xb) / 2, N[1] - 0.175, (za + zb) / 2);
-    p.userData.suelo = 2; suelos.push(p); g.add(p);
+    p.userData.suelo = 2; suelos.push(p); p2.add(p);
   });
-  g.add(caja(0.12, 0.42, -ATRIO.zMin, mGrafito, ATRIO.xMin, N[1] - 0.2, ATRIO.zMin / 2));
-  g.add(caja(0.12, 0.42, -ATRIO.zMin, mGrafito, ATRIO.xMax, N[1] - 0.2, ATRIO.zMin / 2));
-  g.add(caja(ATRIO.xMax - ATRIO.xMin, 0.42, 0.12, mGrafito, 0, N[1] - 0.2, ATRIO.zMin));
-  [2, 3, 4].forEach(i => g.add(caja(ancho, 0.35, fondo, mTecho, 0, N[i] - 0.175, Z1 / 2)));
-  [[ATRIO.xMin, -6], [ATRIO.xMax, -6], [ATRIO.xMin, ATRIO.zMin], [ATRIO.xMax, ATRIO.zMin]].forEach(([x, z]) => {
+  p2.add(caja(0.12, 0.42, -ATRIO.zMin, mGrafito, ATRIO.xMin, N[1] - 0.2, ATRIO.zMin / 2));
+  p2.add(caja(0.12, 0.42, -ATRIO.zMin, mGrafito, ATRIO.xMax, N[1] - 0.2, ATRIO.zMin / 2));
+  p2.add(caja(ATRIO.xMax - ATRIO.xMin, 0.42, 0.12, mGrafito, 0, N[1] - 0.2, ATRIO.zMin));
+  [2, 3, 4].forEach(i => ext.add(caja(ancho, 0.35, fondo, mTecho, 0, N[i] - 0.175, Z1 / 2)));
+  [[ATRIO.xMin, -5.5], [ATRIO.xMax, -5.5], [ATRIO.xMin, ATRIO.zMin], [ATRIO.xMax, ATRIO.zMin]].forEach(([x, z]) => {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, N[2], 20), mBlanco);
-    c.position.set(x, N[2] / 2, z); c.castShadow = true; g.add(c);
+    c.position.set(x, N[2] / 2, z); c.castShadow = true; ext.add(c);
   });
 
   // barandas de vidrio del piso 2 alrededor del atrio
@@ -108,14 +116,14 @@ export function crearEdificio(tx) {
     b.add(caja(largo, 0.06, 0.08, mAcero, 0, 1.08, 0));
     b.position.set(x, N[1], z); b.rotation.y = ry; return b;
   };
-  g.add(baranda(-ATRIO.zMin - 0.6, ATRIO.xMin, ATRIO.zMin / 2 - 0.3, Math.PI / 2));
-  g.add(baranda(-ATRIO.zMin - 0.6, ATRIO.xMax, ATRIO.zMin / 2 - 0.3, Math.PI / 2));
-  g.add(baranda(2.2, -2.9, ATRIO.zMin, 0), baranda(2.2, 2.9, ATRIO.zMin, 0));
+  p2.add(baranda(-ATRIO.zMin - 0.6, ATRIO.xMin, ATRIO.zMin / 2 - 0.3, Math.PI / 2));
+  p2.add(baranda(-ATRIO.zMin - 0.6, ATRIO.xMax, ATRIO.zMin / 2 - 0.3, Math.PI / 2));
+  p2.add(baranda(1.8, -2.05, ATRIO.zMin, 0), baranda(1.8, 2.05, ATRIO.zMin, 0));
 
   // luces lineales
-  [-9, -6.5, 6.5, 9].forEach(x => [N[1] - 0.37, N[2] - 0.37].forEach(y => g.add(luz(0.16, 15, x, y, -9))));
-  [-2.5, 0, 2.5].forEach(x => g.add(luz(0.18, 11, x, N[2] - 0.37, -6)));
-  [-3, 0, 3].forEach(x => [N[1] - 0.37, N[2] - 0.37].forEach(y => g.add(luz(0.16, 5, x, y, -15))));
+  [-9, -6.5, 6.5, 9].forEach(x => { p2.add(luz(0.16, 15, x, N[1] - 0.37, -9)); ext.add(luz(0.16, 15, x, N[2] - 0.37, -9)); });
+  [-2, 0, 2].forEach(x => ext.add(luz(0.18, 10, x, N[2] - 0.37, -5.6)));
+  [-3, 0, 3].forEach(x => { p2.add(luz(0.16, 5, x, N[1] - 0.37, -15)); ext.add(luz(0.16, 5, x, N[2] - 0.37, -15)); });
 
   // pendón colgado en el atrio, sobre la escalera
   if (tx.carolo) {
@@ -124,7 +132,7 @@ export function crearEdificio(tx) {
     const l1 = planoImagen(tx.carolo, 4.2); l1.position.z = 0.04; pend.add(l1);
     const l2 = planoImagen(tx.carolo, 4.2); l2.position.z = -0.04; l2.rotation.y = Math.PI; pend.add(l2);
     pend.add(caja(0.02, 1.5, 0.02, mAcero, -2.2, 1.55, 0), caja(0.02, 1.5, 0.02, mAcero, 2.2, 1.55, 0));
-    pend.position.set(0, N[2] - 2.2, -8.6); g.add(pend);
+    pend.position.set(0, N[2] - 2.2, -8.6); ext.add(pend);
   }
 
   /* ---------- Fachada (según fotos) ---------- */
@@ -164,19 +172,19 @@ export function crearEdificio(tx) {
     vol.add(caja(0.12, 1, 0.12, mGrafito, -2.6, -1.3, -0.2), caja(0.12, 1, 0.12, mGrafito, 2.6, -1.3, -0.2));
     vol.position.set(-3.5, ALTO + 2.2, -1.2); vol.rotation.y = 0.12; fach.add(vol);
   }
-  g.add(fach);
+  ext.add(fach);
 
   // mural en el costado izquierdo (se ve al llegar en diagonal)
   const yMural = 7.6;
-  g.add(plano(T.mural(), fondo, ALTO - yMural, X0 - 0.31, yMural + (ALTO - yMural) / 2, Z1 / 2, -Math.PI / 2));
+  ext.add(plano(T.mural(), fondo, ALTO - yMural, X0 - 0.31, yMural + (ALTO - yMural) / 2, Z1 / 2, -Math.PI / 2));
 
   /* ---------- Ala izquierda: vitrina con banner de ondas ---------- */
   const aX0 = -21.5, aX1 = X0 - 0.3, aW = aX1 - aX0, aCx = (aX0 + aX1) / 2;
-  g.add(caja(aW, yMural, 14, mat("#dfe3e4", { roughness: 0.9 }), aCx, yMural / 2, -7.2));
-  g.add(plano(T.cajasVitrina(), aW - 0.6, 4.3, aCx, 2.45, 0.04, 0));
-  g.add(vidrio(aW - 0.4, 4.8, aCx, 2.4, 0.12));
-  g.add(plano(T.bannerOndas(), aW, 1.9, aCx, 5.75, 0.14, 0, true));
-  g.add(caja(aW + 0.4, 0.95, 2.1, mat("#c7cbcd", { roughness: 0.5, metalness: 0.3 }), aCx, yMural - 0.3, 0.75));
+  ext.add(caja(aW, yMural, 14, mat("#dfe3e4", { roughness: 0.9 }), aCx, yMural / 2, -7.2));
+  ext.add(plano(T.cajasVitrina(), aW - 0.6, 4.3, aCx, 2.45, 0.04, 0));
+  ext.add(vidrio(aW - 0.4, 4.8, aCx, 2.4, 0.12));
+  ext.add(plano(T.bannerOndas(), aW, 1.9, aCx, 5.75, 0.14, 0, true));
+  ext.add(caja(aW + 0.4, 0.95, 2.1, mat("#c7cbcd", { roughness: 0.5, metalness: 0.3 }), aCx, yMural - 0.3, 0.75));
 
   /* ---------- Canastos de balones en el andén (como en la foto) ---------- */
   const colBalones = ["#ff7a1a", "#2fbf4a", "#ffffff", "#e8463e", "#2d6be0", "#f5d21f", "#c6f04a", "#ff9ad5"];
@@ -207,7 +215,7 @@ export function crearEdificio(tx) {
   };
   const pIzq = hoja(), pDer = hoja();
   pIzq.position.set(-0.875, 0, 0.1); pDer.position.set(0.875, 0, 0.1);
-  g.add(pIzq, pDer);
+  ext.add(pIzq, pDer);
   const abrirPuertas = t => {
     const e = t * t * (3 - 2 * t);
     pIzq.position.x = -0.875 - e * 1.55; pDer.position.x = 0.875 + e * 1.55;
@@ -242,5 +250,28 @@ export function crearEdificio(tx) {
   interactivo(esc, { tipo: "escalera", id: "escalera" });
   g.add(esc);
 
-  return { grupo: g, suelos, abrirPuertas, escalera: esc };
+  /* ---------- Muros bajos para la vista desplegada ---------- */
+  const mCorte = mat("#d9dfe1", { roughness: 0.8 });
+  [[cortes1, 0], [cortes2, N[1]]].forEach(([grp, y]) => {
+    const h = 0.9;
+    grp.add(caja(0.25, h, fondo, mCorte, X0 - 0.12, y + h / 2, Z1 / 2), caja(0.25, h, fondo, mCorte, X1 + 0.12, y + h / 2, Z1 / 2));
+    grp.add(caja(ancho + 0.5, h, 0.25, mCorte, 0, y + h / 2, Z1 - 0.12));
+    grp.visible = false;
+  });
+
+  // e = 0: edificio normal · e = 1: piso 2 elevado `separacion` metros
+  let separacion = 7;
+  const extrasPiso2 = [];
+  function explosion(e) {
+    const dy = e * separacion;
+    p2.position.y = dy;
+    extrasPiso2.forEach(o => (o.position.y = dy));
+    esc.scale.y = 1 + dy / N[1];
+    cortes1.visible = cortes2.visible = e > 0.02;
+  }
+
+  return {
+    grupo: g, suelos, abrirPuertas, escalera: esc, exterior: ext, piso2: p2,
+    explosion, setSeparacion: v => (separacion = v), agregarAlPiso2: o => extrasPiso2.push(o)
+  };
 }

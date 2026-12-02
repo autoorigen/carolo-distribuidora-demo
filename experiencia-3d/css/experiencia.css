@@ -91,8 +91,9 @@ body:not(.intro-inicio) .intro__pista { opacity: 0; }
 .mm__leyenda { margin: .4rem .2rem 0; font-size: .75rem; color: var(--suave); }
 
 /* Panel lateral */
-.panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); background: #fff; z-index: 30; box-shadow: var(--sombra);
-  transform: translateX(105%); transition: transform .32s cubic-bezier(.2,.8,.2,1); overflow-y: auto; --a: var(--verde); --b: var(--cielo); }
+.panel { position: fixed; top: 5.2rem; right: clamp(.75rem, 2vw, 1.5rem); bottom: 1rem; width: min(400px, calc(100% - 1.5rem)); background: #fff; z-index: 18;
+  border-radius: 22px; box-shadow: var(--sombra); transform: translateX(calc(100% + 2rem)); transition: transform .32s cubic-bezier(.2,.8,.2,1);
+  overflow-y: auto; --a: var(--verde); --b: var(--cielo); }
 .panel.abierto { transform: none; }
 .panel__cerrar { position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #f1f6f7; font-size: 1.5rem; cursor: pointer; z-index: 2; }
 .panel__cuerpo { padding: 1.6rem 1.4rem 2rem; }
@@ -168,10 +169,54 @@ body.listo .carga { opacity: 0; pointer-events: none; }
   .ayuda span:nth-child(n+3) { display: none; }
   .piso { top: 4.8rem; font-size: .8rem; }
   .capitulo { bottom: auto; top: 22vh; right: 1.2rem; }
+  .panel { top: auto; bottom: 0; right: 0; left: 0; width: 100%; max-height: 62vh; border-radius: 22px 22px 0 0; transform: translateY(105%); z-index: 30; }
   .capitulo h1 { font-size: 2rem; }
   .minimapa { width: 170px; padding: .5rem; }
   .mm__leyenda { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- v0.3: vista general, etiquetas y barra de pasos ---------- */
+.menu__general { font-weight: 700 !important; background: #f1f7f8 !important; margin-bottom: .2rem; }
+.menu__icono { width: auto !important; height: auto !important; background: none !important; font-size: 1rem; }
+.menu button[aria-current="true"] { background: #e8f5f7; }
+.etiquetas { position: fixed; inset: 0; pointer-events: none; z-index: 12; opacity: 0; transition: opacity .35s; }
+.etiquetas.visible { opacity: 1; }
+.etiquetas.visible .etiqueta { pointer-events: auto; }
+.etiqueta { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .5rem; border: 0; cursor: pointer;
+  background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-radius: 999px; padding: .4rem .9rem .4rem .45rem;
+  box-shadow: 0 10px 24px -12px rgba(20,50,60,.55); font: inherit; color: var(--texto); text-align: left; white-space: nowrap;
+  transition: box-shadow .2s, background .2s; will-change: transform; }
+.etiqueta::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px;
+  background: rgba(255,255,255,.94); transform: rotate(45deg); border-radius: 2px; }
+.etiqueta:hover, .etiqueta:focus-visible { background: #fff; box-shadow: 0 14px 30px -10px rgba(20,50,60,.6); }
+.etiqueta:hover .etiqueta__cap { transform: scale(1.12); }
+.etiqueta__cap { width: 16px; height: 30px; border-radius: 99px; background: linear-gradient(180deg, var(--a), var(--b)); flex: none; transition: transform .2s; }
+.etiqueta b { display: block; font-size: .9rem; line-height: 1.1; }
+.etiqueta small { display: block; font-size: .7rem; color: var(--suave); font-weight: 600; }
+.etiqueta-piso { position: absolute; left: 0; top: 0; background: var(--texto); color: #fff; font-weight: 700; font-size: .78rem;
+  padding: .3rem .7rem; border-radius: 999px; letter-spacing: .04em; }
+
+.pasos-bar { position: fixed; left: 50%; bottom: 2.4rem; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: .4rem;
+  background: var(--vidrio); backdrop-filter: blur(12px); border-radius: 999px; padding: .35rem; box-shadow: var(--sombra); }
+.paso-btn { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--grad); color: #fff; font-size: 1.8rem; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; padding-bottom: 4px; transition: transform .15s, opacity .2s; }
+.paso-btn:hover { transform: scale(1.06); }
+.paso-btn:disabled { opacity: .3; cursor: default; transform: none; }
+.paso-info { min-width: 210px; text-align: center; display: grid; line-height: 1.15; padding: 0 .4rem; }
+.paso-info b { font-size: 1.05rem; }
+.paso-info small { color: var(--suave); font-weight: 600; font-size: .78rem; }
+.paso-num { font-size: .68rem; font-weight: 700; color: var(--turquesa); letter-spacing: .08em; }
+.pista-paso { position: fixed; left: 50%; bottom: .6rem; transform: translateX(-50%); margin: 0; z-index: 15; font-size: .78rem; font-weight: 600;
+  color: var(--texto); background: rgba(255,255,255,.7); padding: .2rem .7rem; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+@media (max-width: 760px) {
+  .paso-info { min-width: 150px; }
+  .paso-btn { width: 44px; height: 44px; }
+  .etiqueta { padding: .3rem .7rem .3rem .35rem; }
+  .etiqueta b { font-size: .78rem; }
+  .etiqueta small { display: none; }
+  .etiqueta__cap { width: 12px; height: 22px; }
+  .pista-paso { font-size: .7rem; white-space: normal; text-align: center; width: max-content; max-width: 90vw; }
 }

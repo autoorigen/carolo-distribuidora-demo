@@ -29,7 +29,7 @@
     </a>
     <nav class="hud-acciones">
       <div class="solo-explorar menu-zonas">
-        <button class="btn btn--vidrio" id="btnZonas" aria-expanded="false" aria-controls="menuZonas">Zonas</button>
+        <button class="btn btn--vidrio" id="btnZonas" aria-expanded="false" aria-controls="menuZonas">Categorías <span aria-hidden="true">▾</span></button>
         <div class="menu" id="menuZonas" hidden></div>
       </div>
       <button class="btn btn--vidrio solo-explorar" id="btnFachada">Ver fachada</button>
@@ -54,15 +54,20 @@
     </div>
   </section>
 
-  <!-- Exploración -->
-  <div class="piso solo-explorar" id="piso"></div>
-  <aside class="minimapa solo-explorar" id="minimapa" aria-label="Plano del piso"></aside>
-  <p class="ayuda solo-explorar">
-    <span><b>Arrastra</b> para mirar</span>
-    <span><b>Clic en el piso</b> para caminar</span>
-    <span><b>Clic en un exhibidor</b> para ver productos</span>
-    <span><b>Rueda</b> para avanzar</span>
-  </p>
+  <!-- Exploración: botones sobre cada categoría (vista general) -->
+  <div class="etiquetas" id="etiquetas" aria-label="Categorías de la tienda"></div>
+
+  <!-- Barra de pasos: anterior · actual · siguiente -->
+  <nav class="pasos-bar solo-explorar" aria-label="Recorrido por categorías">
+    <button class="paso-btn" id="pasoAnt" aria-label="Categoría anterior">‹</button>
+    <div class="paso-info" aria-live="polite">
+      <span class="paso-num" id="pasoNum"></span>
+      <b id="pasoNombre"></b>
+      <small id="pasoPiso"></small>
+    </div>
+    <button class="paso-btn" id="pasoSig" aria-label="Categoría siguiente">›</button>
+  </nav>
+  <p class="pista-paso solo-explorar">Desliza, usa la rueda o las flechas para pasar de categoría</p>
 
   <!-- Panel lateral -->
   <aside class="panel" id="panel" hidden aria-label="Información de la zona">

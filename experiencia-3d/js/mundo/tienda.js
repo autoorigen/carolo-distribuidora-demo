@@ -180,6 +180,8 @@ function aviso(z, ancho = 3.4) {
 
 export function crearTienda() {
   const grupo = new THREE.Group();
+  const piso1 = new THREE.Group(), piso2 = new THREE.Group();
+  grupo.add(piso1, piso2);
   const objetos = {};
 
   ZONAS.filter(z => ["linea", "caja", "mayor"].includes(z.tipo)).forEach(z => {
@@ -211,13 +213,13 @@ export function crearTienda() {
 
     interactivo(zona, { tipo: z.tipo === "linea" ? "zona" : z.tipo, id: z.id });
     objetos[z.id] = zona;
-    grupo.add(zona);
+    (z.piso === 2 ? piso2 : piso1).add(zona);
   });
 
   // aviso de la escalera
   const esc = aviso({ nombre: "Piso 2", sub: "Ropa · Linos · Por mayor", color: "#9aa1a6", color2: MARCA.gris }, 2.3);
   esc.position.set(ESCALERA.x, 3.9, ESCALERA.zInicio - 0.2);
-  grupo.add(esc);
+  piso1.add(esc);
 
-  return { grupo, objetos };
+  return { grupo, piso1, piso2, objetos };
 }

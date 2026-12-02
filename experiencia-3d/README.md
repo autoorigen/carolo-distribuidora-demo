@@ -1,6 +1,8 @@
-# Carolo · Recorrido 3D (prototipo v0.2)
+# Carolo · Recorrido 3D (prototipo v0.3)
 
 Tienda virtual en 3D: el visitante llega en diagonal frente a la fachada de la Calle 45 # 54-45, desliza para entrar y recorre con el mouse los dos pisos de tienda.
+
+**v0.3:** al entrar se abre la **vista general**: el edificio de frente con el piso 2 elevado sobre el piso 1, los dos niveles a la vista y un botón sobre cada categoría. La navegación es por botones y deslizando: al elegir una categoría la cámara se desliza sola hasta ella; la rueda, el gesto o las flechas pasan a la siguiente o la anterior. Escalera y atrio más pequeños para dar más espacio a las categorías.
 
 **v0.2:** fachada según las fotos (grafito, vidrio de doble altura, franja LED, letras rositex · carolo · lolo, pendón de Rositex, vitrina con banner de ondas, canastos de balones en el andén), mural en el costado y aviso en volumen en la cubierta (idea del tablero), escalera central verde-turquesa, atrio de doble altura con balcones en el piso 2, pasillos con góndolas bajas y avisos colgantes, y zona de compras por mayor. Hecho con **HTML, CSS, JavaScript y Three.js**, sin otras dependencias.
 
@@ -11,14 +13,15 @@ Los navegadores bloquean los módulos de JavaScript abiertos como archivo (`file
 - **GitHub Pages:** funciona directo en `…/experiencia-3d/`.
 
 ## Controles
-| Acción | Mouse | Celular |
+| Acción | Computador | Celular |
 | --- | --- | --- |
-| Entrar a la tienda | Rueda hacia abajo | Deslizar |
-| Mirar alrededor | Arrastrar | Arrastrar |
-| Caminar | Clic en el piso | Tocar el piso |
-| Ver una línea | Clic en el exhibidor | Tocar el exhibidor |
-| Avanzar / retroceder | Rueda | — |
-| Cambiar de piso | Clic en la escalera o en el minimapa | Igual |
+| Entrar a la tienda | Rueda hacia abajo o *Entrar directo* | Deslizar o *Entrar directo* |
+| Ir a una categoría | Clic en su botón (vista general), en la lista *Categorías* o en el exhibidor | Tocar el botón o la lista |
+| Siguiente / anterior | Rueda, flechas del teclado o botones ‹ › | Deslizar arriba/abajo o botones ‹ › |
+| Mirar alrededor | Arrastrar | — |
+| Volver a ver los 2 pisos | *Categorías → Vista general* o ‹ hasta el inicio | Igual |
+
+El orden del recorrido está en `RECORRIDO` (config/escena.js); el encuadre de la vista general, en `VISTA_GENERAL`.
 
 ## Estructura
 ```
@@ -36,10 +39,9 @@ experiencia-3d/
 │   │   └── recepcion.js    Mostrador y personaje "Caro"
 │   ├── navegacion/
 │   │   ├── intro.js        Curva de cámara de la entrada
-│   │   └── controles.js    Mouse: mirar, caminar, ir a zonas, escalera
+│   │   └── controles.js    Vista general, deslizamiento entre categorías, rueda y gestos
 │   └── ui/
-│       ├── paneles.js      Fichas de línea, recepción, caja, tooltip
-│       └── minimapa.js     Plano 2D clicable
+│       └── paneles.js      Fichas de línea, recepción, caja, por mayor, tooltip
 └── vendor/                 Three.js r170 y RoomEnvironment (licencia MIT)
 ```
 
