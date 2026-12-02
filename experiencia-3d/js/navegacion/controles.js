@@ -6,7 +6,7 @@
      rueda = avanzar/retroceder
    ========================================================= */
 import * as THREE from "three";
-import { EDIFICIO, ESCALERA, ZONAS, PISOS } from "../config/escena.js";
+import { EDIFICIO, ESCALERA, ZONAS, PISOS, OBSTACULOS } from "../config/escena.js";
 import { crearIntro } from "./intro.js";
 
 const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,14 +35,44 @@ export function crearControles({ camara, lienzo, escena, objetivos, suelos, edif
   escena.add(marcador);
 
   /* ---------- Utilidades ---------- */
+  const dentro = (r, x, z, m = 0) => x > r.xMin - m && x < r.xMax + m && z > r.zMin - m && z < r.zMax + m;
+
   function limitar(x, z, piso) {
     const L = EDIFICIO.limites;
     x = THREE.MathUtils.clamp(x, L.xMin, L.xMax);
     z = THREE.MathUtils.clamp(z, L.zMin, L.zMax);
-    const H = ESCALERA.hueco;
-    if (piso === 2 && x > H.xMin - 0.3 && z > H.zMin && z < H.zMax) x = H.xMin - 0.3;
-    if (piso === 1 && x > H.xMin - 0.3 && z > ESCALERA.zFin && z < ESCALERA.zInicio + 0.3) x = H.xMin - 0.3;
+    for (const r of OBSTACULOS[piso] || []) {
+      if (!dentro(r, x, z, 0.3)) continue;
+      // empuja al borde libre más cercano
+      const op = [
+        [r.xMin - 0.35, z], [r.xMax + 0.35, z], [x, r.zMin - 0.35], [x, r.zMax + 0.35]
+      ].filter(([a, b]) => a >= L.xMin && a <= L.xMax && b >= L.zMin && b <= L.zMax);
+      op.sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z));
+      if (op.length) [x, z] = op[0];
+    }
     return [x, z];
+  }
+
+  /* Camino de A a B en un piso: si atraviesa la escalera o el vacío del atrio, lo rodea */
+  function cruza(piso, a, b) {
+    for (const r of OBSTACULOS[piso] || []) for (let i = 1; i < 24; i++) {
+      const t = i / 24;
+      if (dentro(r, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 0.15)) return r;
+    }
+    return null;
+  }
+  function ruta(piso, a, b) {
+    const r = cruza(piso, a, b);
+    if (!r) return [a, b];
+    const L = EDIFICIO.limites, y = a.y;
+    const opciones = [r.zMax + 0.7, r.zMin - 0.7].filter(z => z <= L.zMax && z >= L.zMin).map(z => {
+      const p1 = new THREE.Vector3(a.x, y, z), p2 = new THREE.Vector3(b.x, y, z);
+      const pts = [a, p1, p2, b];
+      const ok = !cruza(piso, a, p1) && !cruza(piso, p1, p2) && !cruza(piso, p2, b);
+      const largo = a.distanceTo(p1) + p1.distanceTo(p2) + p2.distanceTo(b);
+      return { pts, ok, largo };
+    }).filter(o => o.ok).sort((p, q) => p.largo - q.largo);
+    return opciones.length ? opciones[0].pts : [a, b];
   }
 
   function animar({ ruta, yaw, pitch, dur, alTerminar }) {
@@ -104,8 +134,11 @@ export function crearControles({ camara, lienzo, escena, objetivos, suelos, edif
     const destino = new THREE.Vector3(x, PISOS[st.piso - 1].y + ojos, z);
     const dist = destino.distanceTo(st.pos);
     if (dist < 0.2) return;
-    const yaw = yawHacia(destino.x - st.pos.x, destino.z - st.pos.z);
-    animar({ ruta: [st.pos.clone(), destino], yaw: dist > 1.2 ? yaw : undefined, dur: THREE.MathUtils.clamp(dist / 3.4, 0.35, 2.6) });
+    const pts = ruta(st.piso, st.pos.clone(), destino);
+    const ult = pts.at(-2);
+    const yaw = yawHacia(destino.x - ult.x, destino.z - ult.z);
+    const largo = pts.reduce((s, p, i) => s + (i ? p.distanceTo(pts[i - 1]) : 0), 0);
+    animar({ ruta: pts, yaw: dist > 1.2 ? yaw : undefined, dur: THREE.MathUtils.clamp(largo / 3.4, 0.35, 3.4) });
   }
 
   function mirarA(x, y, z) {
@@ -128,32 +161,25 @@ export function crearControles({ camara, lienzo, escena, objetivos, suelos, edif
       }, () => alLlegar?.());
       return;
     }
-    const dist = destino.distanceTo(st.pos);
-    animar({ ruta: [st.pos.clone(), destino], yaw, pitch, dur: THREE.MathUtils.clamp(dist / 3.6, 0.45, 2.4), alTerminar: alLlegar });
+    const pts = ruta(st.piso, st.pos.clone(), destino);
+    const largo = pts.reduce((s, p, i) => s + (i ? p.distanceTo(pts[i - 1]) : 0), 0);
+    animar({ ruta: pts, yaw, pitch, dur: THREE.MathUtils.clamp(largo / 3.6, 0.45, 3.2), alTerminar: alLlegar });
   }
 
   function usarEscalera() {
-    const y1 = ojos, y2 = PISOS[1].y + ojos;
-    const pie = new THREE.Vector3(ESCALERA.x, y1, ESCALERA.zInicio + 0.6);
-    const cima = new THREE.Vector3(ESCALERA.x, y2, ESCALERA.zFin - 0.3);
-    const llegadaArriba = new THREE.Vector3(ESCALERA.arriba.x, y2, ESCALERA.arriba.z);
-    const llegadaAbajo = new THREE.Vector3(ESCALERA.abajo.x, y1, ESCALERA.abajo.z);
-    if (st.piso === 1) {
-      const descanso = new THREE.Vector3(ESCALERA.descanso.x, y2, ESCALERA.descanso.z);
-      const ruta = [st.pos.clone(), pie, cima, descanso, llegadaArriba];
-      animar({
-        ruta, yaw: yawHacia(-1, 0.15), pitch: -0.05, dur: 4,
-        alTerminar: () => { st.piso = 2; eventos.alPiso?.(2); }
-      });
-    } else {
-      const descanso = new THREE.Vector3(ESCALERA.descanso.x, y2, ESCALERA.descanso.z);
-      const ruta = [st.pos.clone(), descanso, new THREE.Vector3(ESCALERA.x, y2, ESCALERA.zFin - 0.4), pie, llegadaAbajo];
-      animar({
-        ruta, yaw: yawHacia(-1, -0.6), pitch: 0, dur: 4,
-        alTerminar: () => { st.piso = 1; eventos.alPiso?.(1); }
-      });
-    }
-    eventos.alPisoCambiando?.(st.piso === 1 ? 2 : 1);
+    const y1 = PISOS[0].y + ojos, y2 = PISOS[1].y + ojos;
+    const abajo = new THREE.Vector3(ESCALERA.abajo.x, y1, ESCALERA.abajo.z);
+    const pie = new THREE.Vector3(ESCALERA.x, y1, ESCALERA.zInicio + 0.1);
+    const cima = new THREE.Vector3(ESCALERA.x, y2, ESCALERA.zFin - 0.1);
+    const arriba = new THREE.Vector3(ESCALERA.arriba.x, y2, ESCALERA.arriba.z);
+    const subir = st.piso === 1;
+    const llegada = subir ? ruta(1, st.pos.clone(), abajo) : ruta(2, st.pos.clone(), arriba);
+    const tramo = subir ? [pie, cima, arriba] : [cima, pie, abajo];
+    animar({
+      ruta: [...llegada, ...tramo], yaw: subir ? yawHacia(-4.4, 9.6) : Math.PI, pitch: subir ? 0.05 : -0.08, dur: 4.2,
+      alTerminar: () => { st.piso = subir ? 2 : 1; eventos.alPiso?.(st.piso); }
+    });
+    eventos.alPisoCambiando?.(subir ? 2 : 1);
   }
 
   function salirAFachada() {
@@ -168,7 +194,7 @@ export function crearControles({ camara, lienzo, escena, objetivos, suelos, edif
     }
     const fin = intro.posicion(1), mira = intro.mira(1);
     animar({
-      ruta: [st.pos.clone(), fin], yaw: yawHacia(mira.x - fin.x, mira.z - fin.z), pitch: 0,
+      ruta: ruta(1, st.pos.clone(), fin), yaw: yawHacia(mira.x - fin.x, mira.z - fin.z), pitch: 0,
       dur: THREE.MathUtils.clamp(st.pos.distanceTo(fin) / 4, 0.4, 2), alTerminar: volver
     });
   }

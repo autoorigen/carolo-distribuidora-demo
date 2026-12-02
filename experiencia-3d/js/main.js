@@ -3,6 +3,7 @@
    Arranque: escena, luces, mundo, navegación e interfaz.
    ========================================================= */
 import * as THREE from "three";
+import { RoomEnvironment } from "../vendor/RoomEnvironment.js";
 import { INTRO, PISOS, ZONAS } from "./config/escena.js";
 import { crearEdificio } from "./mundo/edificio.js";
 import { crearTienda } from "./mundo/tienda.js";
@@ -39,24 +40,26 @@ async function iniciar() {
   cx.fillStyle = gr; cx.fillRect(0, 0, 2, 256);
   const texCielo = new THREE.CanvasTexture(cielo); texCielo.colorSpace = THREE.SRGBColorSpace;
   escena.background = texCielo;
-  escena.fog = new THREE.Fog("#dff3f5", 45, 120);
+  escena.fog = new THREE.Fog("#d7eef1", 70, 230);
+  // reflejos suaves en vidrios y paneles metálicos
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  escena.environmentIntensity = 0.55;
 
-  const camara = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 300);
+  const camara = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 420);
 
   // luces
-  escena.add(new THREE.HemisphereLight("#f2fbfc", "#c9d3d2", 1.4));
-  const sol = new THREE.DirectionalLight("#fff4e2", 2.4);
-  sol.position.set(16, 30, 24);
+  escena.add(new THREE.HemisphereLight("#f2fbfc", "#c9d3d2", 1.0));
+  const sol = new THREE.DirectionalLight("#fff1dc", 2.6);
+  sol.position.set(-22, 34, 26);
   sol.castShadow = true;
   sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
-  Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90 });
-  sol.shadow.bias = -0.0004;
+  Object.assign(sol.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 110 });
+  sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
   escena.add(sol);
-  PISOS.filter(p => p.tipo === "tienda").forEach(p => {
-    [[-5, -6], [4, -6], [0, -11]].forEach(([x, z]) => {
-      const l = new THREE.PointLight("#fff6ea", 14, 13, 1.6);
-      l.position.set(x, p.y + 3.4, z); escena.add(l);
-    });
+  [[-7, 3.7, -6], [7, 3.7, -6], [0, 3.7, -15], [0, 7.6, -6], [-7, 7.8, -7], [7, 7.8, -7], [0, 7.8, -15]].forEach(([x, y, z]) => {
+    const l = new THREE.PointLight("#fff6ea", 16, 14, 1.6);
+    l.position.set(x, y, z); escena.add(l);
   });
 
   /* ---------- Carga de recursos ---------- */
@@ -67,9 +70,10 @@ async function iniciar() {
   const cargar = nombre => cargador.loadAsync(`../assets/img/logo-${nombre}.png`)
     .then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })
     .catch(() => null);
-  const [carolo, rositex, lolo] = await Promise.all(["carolo", "rositex", "lolo"].map(cargar));
+  const [carolo, rositex, lolo, caroloB, rositexB, loloB] = await Promise.all(
+    ["carolo", "rositex", "lolo", "carolo-blanco", "rositex-blanco", "lolo-blanco"].map(cargar));
   await document.fonts?.ready;
-  const texturas = { carolo, rositex, lolo };
+  const texturas = { carolo, rositex, lolo, caroloB, rositexB, loloB };
 
   /* ---------- Mundo ---------- */
   const edificio = crearEdificio(texturas);
@@ -83,6 +87,7 @@ async function iniciar() {
     if (d.tipo === "zona") paneles.abrirZona(d.id);
     else if (d.tipo === "recepcion") paneles.abrirRecepcion();
     else if (d.tipo === "caja") paneles.abrirCaja();
+    else if (d.tipo === "mayor") paneles.abrirMayor();
   };
 
   const fundidoEl = $("#fundido");

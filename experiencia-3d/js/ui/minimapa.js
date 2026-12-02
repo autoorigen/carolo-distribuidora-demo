@@ -1,5 +1,5 @@
 /* Plano 2D clicable: muestra el piso, las zonas y dónde está el visitante */
-import { ZONAS, PISOS, ESCALERA, EDIFICIO } from "../config/escena.js";
+import { ZONAS, PISOS, ESCALERA, EDIFICIO, ATRIO } from "../config/escena.js";
 
 const S = 10; // px por metro
 const X = x => (x + EDIFICIO.ancho / 2) * S;
@@ -20,12 +20,14 @@ export function crearMinimapa({ contenedor, alElegirZona }) {
   function dibujar() {
     const zonas = ZONAS.filter(z => z.piso === pisoVisto);
     const piso = PISOS[pisoVisto - 1];
-    const H = ESCALERA.hueco;
     svg.innerHTML = `
       <rect x="0" y="0" width="${EDIFICIO.ancho * S}" height="${EDIFICIO.fondo * S}" rx="4" class="mm__planta"/>
-      ${pisoVisto === 1
-        ? `<rect x="${X(ESCALERA.x - ESCALERA.ancho / 2)}" y="${Y(ESCALERA.zFin)}" width="${ESCALERA.ancho * S}" height="${(ESCALERA.zInicio - ESCALERA.zFin) * S}" class="mm__esc"/>`
-        : `<rect x="${X(H.xMin)}" y="${Y(H.zMin)}" width="${(H.xMax - H.xMin) * S}" height="${(H.zMax - H.zMin) * S}" class="mm__hueco"/>`}
+      ${pisoVisto === 2
+        ? `<rect x="${X(ATRIO.xMin)}" y="${Y(ATRIO.zMin)}" width="${(ATRIO.xMax - ATRIO.xMin) * S}" height="${(ATRIO.zMax - ATRIO.zMin) * S}" class="mm__hueco"/>
+           <text x="${X(0)}" y="${Y(-7)}" text-anchor="middle" class="mm__txt">Vacío</text>`
+        : ""}
+      <rect x="${X(ESCALERA.x - ESCALERA.ancho / 2)}" y="${Y(ESCALERA.zFin)}" width="${ESCALERA.ancho * S}" height="${(ESCALERA.zInicio - ESCALERA.zFin) * S}" class="mm__esc"/>
+      ${Array.from({ length: 8 }, (_, i) => `<line x1="${X(ESCALERA.x - ESCALERA.ancho / 2)}" x2="${X(ESCALERA.x + ESCALERA.ancho / 2)}" y1="${Y(ESCALERA.zFin + i)}" y2="${Y(ESCALERA.zFin + i)}" class="mm__peldano"/>`).join("")}
       ${zonas.filter(z => z.tipo !== "escalera").map(z => `
         <g class="mm__zona" data-zona="${z.id}" tabindex="0" role="button" aria-label="Ir a ${z.nombre}">
           <rect x="${X(z.x - z.w / 2)}" y="${Y(z.z - z.d / 2)}" width="${z.w * S}" height="${z.d * S}" rx="4" fill="${z.color}"/>

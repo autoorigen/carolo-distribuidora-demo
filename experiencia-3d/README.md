@@ -1,6 +1,8 @@
-# Carolo · Recorrido 3D (prototipo v0.1)
+# Carolo · Recorrido 3D (prototipo v0.2)
 
-Tienda virtual en 3D: el visitante llega frente a la fachada, desliza para entrar y recorre con el mouse los dos pisos de tienda. Hecho con **HTML, CSS, JavaScript y Three.js**, sin otras dependencias.
+Tienda virtual en 3D: el visitante llega en diagonal frente a la fachada de la Calle 45 # 54-45, desliza para entrar y recorre con el mouse los dos pisos de tienda.
+
+**v0.2:** fachada según las fotos (grafito, vidrio de doble altura, franja LED, letras rositex · carolo · lolo, pendón de Rositex, vitrina con banner de ondas, canastos de balones en el andén), mural en el costado y aviso en volumen en la cubierta (idea del tablero), escalera central verde-turquesa, atrio de doble altura con balcones en el piso 2, pasillos con góndolas bajas y avisos colgantes, y zona de compras por mayor. Hecho con **HTML, CSS, JavaScript y Three.js**, sin otras dependencias.
 
 ## Cómo abrirlo
 Los navegadores bloquean los módulos de JavaScript abiertos como archivo (`file://`), así que se necesita un servidor:
@@ -28,8 +30,9 @@ experiencia-3d/
 │   ├── config/escena.js    ← EL PLANO EN DATOS: pisos, zonas, escalera, recorrido de entrada
 │   ├── mundo/
 │   │   ├── utilidades.js   Materiales, cápsula de marca, etiquetas
-│   │   ├── edificio.js     Calle, fachada de 4 pisos, losas, puertas, escalera
-│   │   ├── tienda.js       Exhibidores de las 5 líneas y la caja
+│   │   ├── texturas.js     Franja LED, banner de ondas, pendón, mural, adoquines, avisos
+│   │   ├── edificio.js     Calle 45, fachada, atrio, balcones, puertas, escalera central
+│   │   ├── tienda.js       Góndolas por línea, avisos colgantes, caja y compras por mayor
 │   │   └── recepcion.js    Mostrador y personaje "Caro"
 │   ├── navegacion/
 │   │   ├── intro.js        Curva de cámara de la entrada
@@ -37,7 +40,7 @@ experiencia-3d/
 │   └── ui/
 │       ├── paneles.js      Fichas de línea, recepción, caja, tooltip
 │       └── minimapa.js     Plano 2D clicable
-└── vendor/three.module.min.js   Three.js r170 (licencia MIT)
+└── vendor/                 Three.js r170 y RoomEnvironment (licencia MIT)
 ```
 
 ## Cómo se conecta con la tienda
@@ -46,7 +49,9 @@ experiencia-3d/
 - La **caja** lee el carrito guardado por la tienda y *Ir a pagar* abre `../index.html?carrito=1`.
 
 ## Supuestos (por confirmar)
-- Medidas del edificio (20 × 14 m, pisos de 4 m) y distribución de zonas: provisionales hasta tener la foto y las medidas reales.
+- Medidas del edificio (22 × 18 m; piso 1 de 4,5 m) y distribución de zonas: aproximadas a partir del tablero y las fotos.
+- El piso 2 tiene tres franjas en el tablero: Ropa, Linos y una zona de **Compras por mayor** (la sexta franja no es una línea de producto).
+- Recepción adelante a la izquierda, como en el dibujo en perspectiva.
 - Textos de soporte, quiénes somos y WhatsApp: de ejemplo.
 
 ## Siguientes pasos

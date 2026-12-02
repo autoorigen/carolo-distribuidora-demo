@@ -1,6 +1,6 @@
 /* Recepción: mostrador + personaje guía "Caro" (inspirado en la cápsula del logo) */
 import * as THREE from "three";
-import { ZONAS, PISOS, MARCA } from "../config/escena.js";
+import { ZONAS, PISOS, MARCA, EDIFICIO } from "../config/escena.js";
 import { mat, caja, pintarDegradado, etiqueta, planoImagen, interactivo } from "./utilidades.js";
 
 export function crearRecepcion(texturas) {
@@ -18,14 +18,14 @@ export function crearRecepcion(texturas) {
   );
   frente.position.y = 0.525; frente.castShadow = true; mostrador.add(frente);
   mostrador.add(caja(0.9, 0.06, 2.8, mat("#ffffff", { roughness: 0.3 }), 0, 1.08, 0));
-  mostrador.position.set(z.x + 0.6, y0, z.z);
+  mostrador.position.set(z.x + 1, y0, z.z);
   grupo.add(mostrador);
 
   // logo en la pared lateral
   if (texturas.carolo) {
     const l = planoImagen(texturas.carolo, 2.4);
     l.rotation.y = Math.PI / 2;
-    l.position.set(-9.83, y0 + 3.15, z.z + 1.6);
+    l.position.set(-EDIFICIO.ancho / 2 + 0.03, y0 + 3.2, z.z - 1.4);
     grupo.add(l);
   }
 

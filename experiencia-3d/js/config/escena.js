@@ -1,116 +1,125 @@
 /* =========================================================
-   EL PLANO EN DATOS
+   EL PLANO EN DATOS (v0.2)
    ---------------------------------------------------------
-   Todo el edificio y sus zonas se describen aquí. El código
-   solo lo dibuja. Para mover un exhibidor, cambiar un color
-   o agregar una zona, se edita este archivo.
-   Unidades: metros. Ejes: x = ancho (izq−/der+),
-   z = fondo (fachada en z = 0, el interior hacia z negativo),
-   y = altura.
-   SUPUESTO: medidas y distribución provisionales hasta tener
-   la foto de la fachada y las medidas reales.
+   Basado en el tablero de Juan Manuel y las fotos de la fachada
+   (Calle 45 # 54-45, Medellín). El código solo dibuja esto.
+   Unidades: metros. x = ancho (izq−/der+), z = fondo
+   (fachada en z = 0, el interior hacia z negativo), y = altura.
+   Medidas aproximadas: se ajustan cuando haya planos reales.
    ========================================================= */
 
 export const MARCA = {
   verde: "#91C02B", azul: "#6299D2", coral: "#EA6C6A",
   cielo: "#4CC0E4", lila: "#C68ABC", turquesa: "#63C2CF",
-  gris: "#3A3A3C"
+  gris: "#3A3A3C", grafito: "#2B2E33"
 };
 
 export const EDIFICIO = {
-  ancho: 20,        // x de −10 a 10
-  fondo: 14,        // z de 0 (fachada) a −14
-  altoPiso: 4,
-  ojos: 1.65,       // altura de la cámara al caminar
-  limites: { xMin: -9.2, xMax: 9.2, zMin: -13.2, zMax: -0.8 }
+  ancho: 22,                 // x de −11 a 11
+  fondo: 18,                 // z de 0 a −18
+  niveles: [0, 4.5, 8.5, 12, 15.5], // piso 1 (doble altura en el atrio), 2, 3, 4, cubierta
+  ojos: 1.65,
+  limites: { xMin: -10.3, xMax: 10.3, zMin: -17.3, zMax: -0.8 }
 };
 
 export const PISOS = [
-  { n: 1, nombre: "Piso 1", tipo: "tienda",   y: 0,  desc: "Recepción, Juguetería y Cacharrería" },
-  { n: 2, nombre: "Piso 2", tipo: "tienda",   y: 4,  desc: "Ropa, Cocina y Linos" },
-  { n: 3, nombre: "Piso 3", tipo: "oficinas", y: 8,  desc: "Administración" },
-  { n: 4, nombre: "Piso 4", tipo: "bodega",   y: 12, desc: "Bodega y despachos" }
+  { n: 1, nombre: "Piso 1", tipo: "tienda",   y: 0,   desc: "Recepción, Juguetería, Cacharrería y Cocina" },
+  { n: 2, nombre: "Piso 2", tipo: "tienda",   y: 4.5, desc: "Ropa, Linos y Compras por mayor" },
+  { n: 3, nombre: "Piso 3", tipo: "oficinas", y: 8.5, desc: "Administración" },
+  { n: 4, nombre: "Piso 4", tipo: "bodega",   y: 12,  desc: "Bodega y despachos" }
 ];
 
-/* Escalera: sube por el lado derecho, del frente hacia el fondo */
+/* Atrio: vacío de doble altura en el centro (se ve el piso 2 a los lados) */
+export const ATRIO = { xMin: -4, xMax: 4, zMin: -12, zMax: 0 };
+
+/* Escalera central: sube de frente hacia el fondo y llega al balcón del fondo */
 export const ESCALERA = {
-  x: 8.4, ancho: 1.8,
-  zInicio: -4, zFin: -11.5,             // tramo en planta
-  hueco: { xMin: 7.3, xMax: 9.6, zMin: -11.6, zMax: -3.8 }, // hueco en la losa del piso 2
-  abajo: { x: 6.6, z: -2.6 },           // punto para pararse antes de subir
-  arriba: { x: 5.6, z: -8.2 },          // punto al llegar al piso 2
-  descanso: { x: 6.6, z: -12.5 }        // rellano arriba, antes de entrar al piso
+  x: 0, ancho: 3.2,
+  zInicio: -4, zFin: -12,
+  abajo: { x: 0, z: -2.6 },      // al pie de la escalera
+  arriba: { x: -2.4, z: -13.9 }  // al llegar al piso 2 (a un lado de la escalera)
 };
 
-/* Zonas. `linea` = mismo id que usa la tienda (js/data.js).
-   `vista` = dónde se para el visitante; `mira` = hacia dónde mira. */
+/* Lo que no se puede caminar en cada piso */
+export const OBSTACULOS = {
+  1: [{ xMin: -1.9, xMax: 1.9, zMin: -12.2, zMax: -3.8, nombre: "escalera" }],
+  2: [{ xMin: ATRIO.xMin - 0.4, xMax: ATRIO.xMax + 0.4, zMin: ATRIO.zMin - 0.4, zMax: 0.5, nombre: "atrio" }]
+};
+
+/* Zonas. `linea` = id de la tienda (js/data.js). `vista`: dónde se para
+   el visitante; `mira`: hacia dónde mira; `pasillos`: dirección de las góndolas. */
 export const ZONAS = [
+  // ---------- Piso 1 ----------
   {
-    id: "recepcion", tipo: "recepcion", piso: 1, nombre: "Recepción",
-    sub: "Contacto, soporte y quiénes somos",
-    x: -7.2, z: -4.2, w: 3.6, d: 3.2, color: MARCA.verde, color2: MARCA.cielo,
-    vista: { x: -3, z: -4.6 }, mira: { x: -8.4, z: -4.2 }
+    id: "recepcion", tipo: "recepcion", piso: 1, nombre: "Recepción", sub: "Contacto, soporte y quiénes somos",
+    x: -8.4, z: -2.8, w: 4, d: 3, color: MARCA.verde, color2: MARCA.cielo,
+    vista: { x: -4.2, z: -3.2 }, mira: { x: -9.4, z: -2.8 }
   },
   {
     id: "jugueteria", tipo: "linea", linea: "jugueteria", piso: 1, nombre: "Juguetería", marca: "lolo",
-    x: -4.2, z: -10.6, w: 6.4, d: 3.6, color: MARCA.coral, color2: MARCA.turquesa,
-    vista: { x: -4.2, z: -5.6 }, mira: { x: -4.2, z: -11 }
+    x: -7.6, z: -9.2, w: 6, d: 7.6, color: MARCA.coral, color2: MARCA.turquesa, pasillos: "z",
+    vista: { x: -3.1, z: -6.4 }, mira: { x: -7.6, z: -9.6 }
   },
   {
     id: "cacharreria", tipo: "linea", linea: "cacharreria", piso: 1, nombre: "Cacharrería", marca: "lolo",
-    x: 2.8, z: -10.6, w: 6, d: 3.6, color: MARCA.turquesa, color2: MARCA.coral,
-    vista: { x: 2.8, z: -5.6 }, mira: { x: 2.8, z: -11 }
+    x: 7.6, z: -9.2, w: 6, d: 7.6, color: MARCA.turquesa, color2: MARCA.coral, pasillos: "z",
+    vista: { x: 3.1, z: -6.4 }, mira: { x: 7.6, z: -9.6 }
+  },
+  {
+    id: "cocina", tipo: "linea", linea: "cocina", piso: 1, nombre: "Cocina y vajillas", marca: "rositex",
+    x: 0, z: -15.6, w: 13, d: 3.6, color: MARCA.azul, color2: MARCA.lila, pasillos: "x",
+    vista: { x: -4.6, z: -12.6 }, mira: { x: 0.5, z: -15.8 }
   },
   {
     id: "caja", tipo: "caja", piso: 1, nombre: "Caja", sub: "Tu carrito y pago",
-    x: 4.4, z: -3.2, w: 2.6, d: 1.6, color: MARCA.azul, color2: MARCA.cielo,
-    vista: { x: 1.6, z: -2.4 }, mira: { x: 4.6, z: -3.4 }
+    x: 8.4, z: -2.8, w: 3.6, d: 2.4, color: MARCA.azul, color2: MARCA.cielo,
+    vista: { x: 4.4, z: -3 }, mira: { x: 8.6, z: -2.8 }
   },
   {
     id: "escalera", tipo: "escalera", piso: 1, nombre: "Escalera", sub: "Subir al piso 2",
-    x: 8.4, z: -7.6, w: 1.8, d: 7.6, color: MARCA.gris, color2: MARCA.gris,
-    vista: { x: 6.6, z: -2.6 }, mira: { x: 8.4, z: -8 }
+    x: 0, z: -8, w: 3.2, d: 8, color: MARCA.gris, color2: MARCA.gris,
+    vista: { x: 0, z: -2.6 }, mira: { x: 0, z: -9 }
   },
+  // ---------- Piso 2 (balcones alrededor del atrio) ----------
   {
     id: "ropa", tipo: "linea", linea: "ropa", piso: 2, nombre: "Ropa", marca: "carolo",
-    x: -6.6, z: -7.4, w: 4.4, d: 7, color: MARCA.verde, color2: MARCA.cielo,
-    vista: { x: -2.4, z: -7.4 }, mira: { x: -7.4, z: -7.4 }
-  },
-  {
-    id: "cocina", tipo: "linea", linea: "cocina", piso: 2, nombre: "Cocina y vajillas", marca: "rositex",
-    x: 0.6, z: -11, w: 6.4, d: 3.2, color: MARCA.azul, color2: MARCA.lila,
-    vista: { x: 0.6, z: -6.4 }, mira: { x: 0.6, z: -11.2 }
+    x: -7.6, z: -7.2, w: 6, d: 10, color: MARCA.verde, color2: MARCA.cielo, pasillos: "z",
+    vista: { x: -4.9, z: -3.2 }, mira: { x: -8, z: -8 }
   },
   {
     id: "linos", tipo: "linea", linea: "linos", piso: 2, nombre: "Linos y lencería", marca: "rositex",
-    x: 3.4, z: -4.6, w: 4.4, d: 3.4, color: MARCA.lila, color2: MARCA.azul,
-    vista: { x: 0.4, z: -2.2 }, mira: { x: 3.6, z: -4.8 }
+    x: 7.6, z: -7.2, w: 6, d: 10, color: MARCA.lila, color2: MARCA.azul, pasillos: "z",
+    vista: { x: 4.9, z: -3.2 }, mira: { x: 8, z: -8 }
+  },
+  {
+    id: "mayor", tipo: "mayor", piso: 2, nombre: "Compras por mayor", sub: "Hasta -20% por volumen",
+    x: 0, z: -15.6, w: 12, d: 3.6, color: MARCA.coral, color2: MARCA.lila,
+    vista: { x: -3.4, z: -13.2 }, mira: { x: 1.2, z: -16 }
   },
   {
     id: "escalera-bajar", tipo: "escalera", piso: 2, nombre: "Escalera", sub: "Bajar al piso 1",
-    x: 8.4, z: -11.8, w: 1.8, d: 1.2, color: MARCA.gris, color2: MARCA.gris,
-    vista: { x: 6.4, z: -12.4 }, mira: { x: 8.4, z: -6 }
+    x: 0, z: -12.6, w: 3.2, d: 1.2, color: MARCA.gris, color2: MARCA.gris,
+    vista: { x: 0, z: -13.4 }, mira: { x: 0, z: -6 }
   }
 ];
 
-/* Recorrido de entrada: la cámara pasa por estos puntos con el scroll.
-   `t` = 0 (calle, lejos) → 1 (dentro del piso 1). */
+/* Recorrido de entrada: empieza en diagonal (se ve el costado con el mural)
+   y gira hasta quedar de frente a la puerta. t = 0 → 1 */
 export const INTRO = {
   camara: [
-    [0, 7.5, 34], [0, 5.2, 20], [0, 2.6, 9], [0, 1.65, 3], [0, 1.65, -2.2]
+    [-30, 13, 30], [-17, 8.5, 22], [-6, 4.5, 14], [0, 2.4, 7], [0, 1.65, 2.2], [0, 1.65, -2]
   ],
   mira: [
-    [-5.5, 6.5, -7], [-2.5, 5, -7], [0, 2.4, -7], [0, 1.65, -8], [0, 1.6, -11]
+    [-2, 7.5, -8], [-1, 6.5, -8], [0, 4, -8], [0, 2.6, -8], [0, 2.4, -10], [0, 3.1, -12]
   ],
-  puertasAbren: [0.62, 0.8],      // tramo del scroll en el que se abren las puertas
+  puertasAbren: [0.7, 0.86],
   capitulos: [
-    { desde: 0.0,  hasta: 0.22, eyebrow: "Distribuidora en Medellín", titulo: "Bienvenido a Carolo", texto: "Desliza para acercarte a la tienda." },
-    { desde: 0.28, hasta: 0.52, eyebrow: "2 pisos de tienda", titulo: "5 líneas en un solo lugar", texto: "Juguetería, ropa, cocina, linos y cacharrería, al detal y por mayor." },
-    { desde: 0.6,  hasta: 0.86, eyebrow: "Entrada", titulo: "Pasa adelante", texto: "Recorre la tienda con el mouse y elige lo que quieres comprar." }
+    { desde: 0.0,  hasta: 0.22, eyebrow: "Calle 45 # 54-45 · Medellín", titulo: "Bienvenido a Carolo", texto: "Desliza para llegar a la tienda." },
+    { desde: 0.3,  hasta: 0.56, eyebrow: "Rositex · Carolo · Lolo", titulo: "5 líneas en un solo lugar", texto: "Juguetería, ropa, cocina, linos y cacharrería, al detal y por mayor." },
+    { desde: 0.66, hasta: 0.9,  eyebrow: "Entrada", titulo: "Pasa adelante", texto: "Recorre los pasillos con el mouse y elige lo que quieres comprar." }
   ]
 };
 
-/* Rutas a la tienda (relativas a experiencia-3d/) */
 export const RUTAS = {
   tienda: "../index.html#tienda",
   linea: id => `../index.html?linea=${id}#tienda`,

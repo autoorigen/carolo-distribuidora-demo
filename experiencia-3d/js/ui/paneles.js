@@ -178,15 +178,34 @@ export function crearPaneles({ alCerrar }) {
           <button type="button" class="btn btn--texto" data-cerrar>Seguir recorriendo</button></div>`}`, [z.color, z.color2]);
   }
 
+  /* ---------- Compras por mayor ---------- */
+  function abrirMayor() {
+    const z = ZONAS.find(q => q.id === "mayor");
+    abrir(`
+      <header class="panel__cab"><span class="capsula"></span>
+        <div><h2>Compras por mayor</h2><p>Para tiendas, empresas y eventos: el descuento sube con la cantidad.</p></div></header>
+      ${escalas()}
+      <p class="panel__titulo">¿Cómo funciona?</p>
+      <ol class="pasos">
+        <li>Desde la docena, el descuento se aplica solo en el carrito.</li>
+        <li>Desde 1.000 unidades llenas una solicitud y un asesor te contacta.</li>
+        <li>Despachamos desde nuestra bodega en Medellín a todo el país.</li>
+      </ol>
+      <div class="panel__acciones">
+        <a class="btn btn--primario" href="${RUTAS.mayoristas}">Solicitar cotización mayorista</a>
+        <button type="button" class="btn btn--texto" data-cerrar>Seguir recorriendo</button>
+      </div>`, [z.color, z.color2]);
+  }
+
   /* ---------- Tooltip ---------- */
   function mostrarTooltip(d, x, y) {
     if (!d) { tooltip.hidden = true; return; }
     const z = ZONAS.find(q => q.id === d.id) || {};
-    const accion = { zona: "Clic para ver productos", recepcion: "Clic para hablar con Caro", caja: "Clic para ver tu carrito", escalera: "Clic para cambiar de piso" }[d.tipo];
+    const accion = { zona: "Clic para ver productos", recepcion: "Clic para hablar con Caro", caja: "Clic para ver tu carrito", escalera: "Clic para cambiar de piso", mayor: "Clic para ver precios por volumen" }[d.tipo];
     tooltip.innerHTML = `<b>${esc(z.nombre || "Escalera")}</b><span>${accion}</span>`;
     tooltip.style.transform = `translate(${x + 16}px, ${y + 14}px)`;
     tooltip.hidden = false;
   }
 
-  return { abrirZona, abrirRecepcion, abrirCaja, cerrar, mostrarTooltip, get abierto() { return !panel.hidden; } };
+  return { abrirZona, abrirRecepcion, abrirCaja, abrirMayor, cerrar, mostrarTooltip, get abierto() { return !panel.hidden; } };
 }

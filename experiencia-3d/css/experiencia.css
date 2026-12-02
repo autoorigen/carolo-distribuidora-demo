@@ -77,7 +77,8 @@ body:not(.intro-inicio) .intro__pista { opacity: 0; }
 .mm__pisos button:disabled { opacity: .45; cursor: not-allowed; }
 .mm__svg { width: 100%; height: auto; display: block; }
 .mm__planta { fill: #fff; stroke: #c9d6d8; stroke-width: 2; }
-.mm__esc { fill: #dfe5e6; }
+.mm__esc { fill: #d6eee9; }
+.mm__peldano { stroke: #8fcfc4; stroke-width: 1; }
 .mm__hueco { fill: #e9eef0; stroke: #b9c4c6; stroke-dasharray: 4 3; }
 .mm__zona { cursor: pointer; }
 .mm__zona rect { fill-opacity: .55; transition: fill-opacity .2s; }
@@ -124,6 +125,7 @@ body:not(.intro-inicio) .intro__pista { opacity: 0; }
 .pestanas button { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: .45rem .85rem; font-weight: 600; cursor: pointer; min-height: 38px; }
 .pestanas button[aria-selected="true"] { background: var(--texto); color: #fff; border-color: var(--texto); }
 .seccion p { line-height: 1.55; }
+.pasos { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; font-size: .92rem; }
 .seccion details { border-bottom: 1px solid var(--borde); padding: .7rem 0; }
 .seccion summary { font-weight: 700; cursor: pointer; }
 .seccion .btn--primario { width: 100%; margin-top: 1rem; }
